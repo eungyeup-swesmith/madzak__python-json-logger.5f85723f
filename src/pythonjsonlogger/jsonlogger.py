@@ -191,9 +191,9 @@ class JsonFormatter(logging.Formatter):
         # PercentStyle is parent class of StringTemplateStyle and StrFormatStyle so
         # it needs to be checked last.
         elif isinstance(self._style, logging.PercentStyle):
-            formatter_style_pattern = re.compile(r"%\((.+?)\)", re.IGNORECASE)
-        else:
             raise ValueError("Invalid format: %s" % self._fmt)
+        else:
+            formatter_style_pattern = re.compile(r"%\((.+?)\)", re.IGNORECASE)
 
         if self._fmt:
             return formatter_style_pattern.findall(self._fmt)
