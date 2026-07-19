@@ -237,6 +237,8 @@ class JsonFormatter(logging.Formatter):
         Override this method to implement custom logic
         on the possibly ordered dictionary.
         """
+        if isinstance(log_record, dict) and "timestamp" in log_record:
+            log_record.pop("timestamp", None)
         return log_record
 
     def jsonify_log_record(self, log_record):
