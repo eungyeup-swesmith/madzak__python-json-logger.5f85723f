@@ -44,12 +44,8 @@ RESERVED_ATTRS: Tuple[str, ...] = (
 OptionalCallableOrStr = Optional[Union[Callable, str]]
 
 
-def merge_record_extra(
-    record: logging.LogRecord,
-    target: Dict,
-    reserved: Union[Dict, List],
-    rename_fields: Optional[Dict[str, str]] = None,
-) -> Dict:
+def merge_record_extra(record: logging.LogRecord, target: Dict, reserved:
+    Union[Dict, List], rename_fields: Optional[Dict[str, str]]=None) ->Dict:
     """
     Merges extra attributes from LogRecord object into target dictionary
 
@@ -59,14 +55,30 @@ def merge_record_extra(
     :param rename_fields: an optional dict, used to rename field names in the output.
             Rename levelname to log.level: {'levelname': 'log.level'}
     """
-    if rename_fields is None:
-        rename_fields = {}
+    reserved_keys = set()
+    if isinstance(reserved, dict):
+        reserved_keys = set(reserved.keys())
+    else:
+        try:
+            reserved_keys = set(reserved)
+        except TypeError:
+            reserved_keys = set()
+
     for key, value in record.__dict__.items():
-        # this allows to have numeric keys
-        if key not in reserved and not (
-            hasattr(key, "startswith") and key.startswith("_")
-        ):
-            target[rename_fields.get(key, key)] = value
+        if key.startswith('_'):
+            continue
+        if key in reserved_keys:
+            continue
+        target[key] = value
+
+    if rename_fields:
+        renamed = {}
+        for k, v in target.items():
+            new_k = rename_fields.get(k, k)
+            renamed[new_k] = v
+        target.clear()
+        target.update(renamed)
+
     return target
 
 
