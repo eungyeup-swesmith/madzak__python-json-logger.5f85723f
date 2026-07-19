@@ -62,8 +62,7 @@ def merge_record_extra(
     if rename_fields is None:
         rename_fields = {}
     for key, value in record.__dict__.items():
-        # this allows to have numeric keys
-        if key not in reserved and not (
+        if key in reserved and not (
             hasattr(key, "startswith") and key.startswith("_")
         ):
             target[rename_fields.get(key, key)] = value
