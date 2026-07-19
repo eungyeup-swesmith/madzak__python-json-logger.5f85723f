@@ -70,7 +70,7 @@ def merge_record_extra(
     return target
 
 
-class JsonEncoder(json.JSONEncoder):
+class JsonEncoder():
     """
     A custom encoder extending the default JSONEncoder
     """
