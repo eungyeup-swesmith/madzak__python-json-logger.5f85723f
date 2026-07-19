@@ -142,11 +142,8 @@ class JsonFormatter(logging.Formatter):
             to log record using string as key. If True boolean is passed, timestamp key
             will be "timestamp". Defaults to False/off.
         """
-        self.json_default = self._str_to_fn(json_default)
         self.json_encoder = self._str_to_fn(json_encoder)
-        self.json_serializer = self._str_to_fn(json_serialiser)
         self.json_indent = json_indent
-        self.json_ensure_ascii = json_ensure_ascii
         self.prefix = prefix
         self.rename_fields = rename_fields or {}
         self.static_fields = static_fields or {}
@@ -157,8 +154,6 @@ class JsonFormatter(logging.Formatter):
         logging.Formatter.__init__(self, *args, **kwargs)
         if not self.json_encoder and not self.json_default:
             self.json_encoder = JsonEncoder
-
-        self._required_fields = self.parse()
         self._skip_fields = dict(zip(self._required_fields, self._required_fields))
         self._skip_fields.update(self.reserved_attrs)
 
