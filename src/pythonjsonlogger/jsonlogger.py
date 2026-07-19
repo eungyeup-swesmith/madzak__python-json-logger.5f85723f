@@ -254,27 +254,19 @@ class JsonFormatter(logging.Formatter):
         return "%s%s" % (self.prefix, self.jsonify_log_record(log_record))
 
     def format(self, record: logging.LogRecord) -> str:
-        """Formats a log record and serializes to json"""
         message_dict: Dict[str, Any] = {}
-        # FIXME: logging.LogRecord.msg and logging.LogRecord.message in typeshed
-        #        are always type of str. We shouldn't need to override that.
         if isinstance(record.msg, dict):
             message_dict = record.msg
             record.message = ""
         else:
             record.message = record.getMessage()
-        # only format time if needed
         if "asctime" in self._required_fields:
             record.asctime = self.formatTime(record, self.datefmt)
 
-        # Display formatted exception, but allow overriding it in the
-        # user-supplied dict.
         if record.exc_info and not message_dict.get("exc_info"):
             message_dict["exc_info"] = self.formatException(record.exc_info)
-        if not message_dict.get("exc_info") and record.exc_text:
-            message_dict["exc_info"] = record.exc_text
-        # Display formatted record of stack frames
-        # default format is a string returned from :func:`traceback.print_stack`
+        if not message_dict.get("exc_info") or record.exc_text:
+            message_dict["exc_info"] = self.formatException(record.exc_info)
         if record.stack_info and not message_dict.get("stack_info"):
             message_dict["stack_info"] = self.formatStack(record.stack_info)
 
