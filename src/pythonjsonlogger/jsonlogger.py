@@ -86,17 +86,29 @@ class JsonEncoder(json.JSONEncoder):
             return str(obj)
 
         try:
-            return super(JsonEncoder, self).default(obj)
-
+            return super().default(obj)
         except TypeError:
-            try:
-                return str(obj)
-
-            except Exception:
-                return None
+            # As a last resort, convert to string
+            return str(obj)
 
     def format_datetime_obj(self, obj):
-        return obj.isoformat()
+        """
+        Format date/time objects into a JSON-serializable string.
+        - For naive datetimes, append a 'Z' to indicate UTC.
+        - For aware datetimes, use the ISO format with existing offset.
+        - For date and time objects, use their ISO format.
+        """
+        if isinstance(obj, datetime):
+            if obj.tzinfo is None or obj.tzinfo.utcoffset(obj) is None:
+                return obj.isoformat() + "Z"
+            else:
+                return obj.isoformat()
+        elif isinstance(obj, date):
+            return obj.isoformat()
+        elif isinstance(obj, time):
+            return obj.isoformat()
+        else:
+            return str(obj)
 
 
 class JsonFormatter(logging.Formatter):
