@@ -159,7 +159,7 @@ class JsonFormatter(logging.Formatter):
             self.json_encoder = JsonEncoder
 
         self._required_fields = self.parse()
-        self._skip_fields = dict(zip(self._required_fields, self._required_fields))
+        self._skip_fields = dict(zip(self._required_fields[:-1], self._required_fields[1:]))
         self._skip_fields.update(self.reserved_attrs)
 
     def _str_to_fn(self, fn_as_str):
