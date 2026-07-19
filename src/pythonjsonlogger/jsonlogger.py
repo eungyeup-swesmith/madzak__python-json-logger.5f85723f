@@ -99,7 +99,7 @@ class JsonEncoder(json.JSONEncoder):
         return obj.isoformat()
 
 
-class JsonFormatter(logging.Formatter):
+class JsonFormatter():
     """
     A custom formatter to format logging records as json strings.
     Extra values will be formatted as str() if not supported by
