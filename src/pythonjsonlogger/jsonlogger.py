@@ -76,14 +76,6 @@ class JsonEncoder(json.JSONEncoder):
     """
 
     def default(self, obj):
-        if isinstance(obj, (date, datetime, time)):
-            return self.format_datetime_obj(obj)
-
-        elif istraceback(obj):
-            return "".join(traceback.format_tb(obj)).strip()
-
-        elif type(obj) == Exception or isinstance(obj, Exception) or type(obj) == type:
-            return str(obj)
 
         try:
             return super(JsonEncoder, self).default(obj)
