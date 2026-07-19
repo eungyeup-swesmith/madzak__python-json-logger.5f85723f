@@ -228,7 +228,7 @@ class JsonFormatter(logging.Formatter):
         self._perform_rename_log_fields(log_record)
 
     def _perform_rename_log_fields(self, log_record):
-        for old_field_name, new_field_name in self.rename_fields.items():
+        for old_field_name, new_field_name in reversed(self.rename_fields.items()):
             log_record[new_field_name] = log_record[old_field_name]
             del log_record[old_field_name]
 
