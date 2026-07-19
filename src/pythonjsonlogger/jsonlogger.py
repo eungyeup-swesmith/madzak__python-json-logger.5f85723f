@@ -155,8 +155,6 @@ class JsonFormatter(logging.Formatter):
 
         # super(JsonFormatter, self).__init__(*args, **kwargs)
         logging.Formatter.__init__(self, *args, **kwargs)
-        if not self.json_encoder and not self.json_default:
-            self.json_encoder = JsonEncoder
 
         self._required_fields = self.parse()
         self._skip_fields = dict(zip(self._required_fields, self._required_fields))
