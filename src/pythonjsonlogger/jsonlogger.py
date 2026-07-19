@@ -106,21 +106,13 @@ class JsonFormatter(logging.Formatter):
     json default encoder
     """
 
-    def __init__(
-        self,
-        *args: Any,
-        json_default: OptionalCallableOrStr = None,
-        json_encoder: OptionalCallableOrStr = None,
-        json_serialiser: Union[Callable, str] = json.dumps,
-        json_indent: Optional[Union[int, str]] = None,
-        json_ensure_ascii: bool = True,
-        prefix: str = "",
-        rename_fields: Optional[dict] = None,
-        static_fields: Optional[dict] = None,
-        reserved_attrs: Tuple[str, ...] = RESERVED_ATTRS,
-        timestamp: Union[bool, str] = False,
-        **kwargs: Any
-    ):
+    def __init__(self, *args: Any, json_default: OptionalCallableOrStr=None,
+        json_encoder: OptionalCallableOrStr=None, json_serialiser: Union[
+        Callable, str]=json.dumps, json_indent: Optional[Union[int, str]]=None,
+        json_ensure_ascii: bool=True, prefix: str='', rename_fields: Optional[
+        dict]=None, static_fields: Optional[dict]=None, reserved_attrs: Tuple[
+        str, ...]=RESERVED_ATTRS, timestamp: Union[bool, str]=False, **kwargs: Any
+        ):
         """
         :param json_default: a function for encoding non-standard objects
             as outlined in https://docs.python.org/3/library/json.html
@@ -142,24 +134,37 @@ class JsonFormatter(logging.Formatter):
             to log record using string as key. If True boolean is passed, timestamp key
             will be "timestamp". Defaults to False/off.
         """
-        self.json_default = self._str_to_fn(json_default)
-        self.json_encoder = self._str_to_fn(json_encoder)
-        self.json_serializer = self._str_to_fn(json_serialiser)
-        self.json_indent = json_indent
-        self.json_ensure_ascii = json_ensure_ascii
+        super().__init__(*args, **kwargs)
         self.prefix = prefix
+
+        # Field renaming and static fields for output
         self.rename_fields = rename_fields or {}
         self.static_fields = static_fields or {}
-        self.reserved_attrs = dict(zip(reserved_attrs, reserved_attrs))
+
+        # Reserved attributes and timestamp behavior
+        self.reserved_attrs = reserved_attrs
         self.timestamp = timestamp
 
-        # super(JsonFormatter, self).__init__(*args, **kwargs)
-        logging.Formatter.__init__(self, *args, **kwargs)
-        if not self.json_encoder and not self.json_default:
-            self.json_encoder = JsonEncoder
+        # JSON encoding/serialization configuration
+        self.json_indent = json_indent
+        self.json_ensure_ascii = json_ensure_ascii
+        self.json_default = json_default
+        self.json_serializer = json_serialiser
 
-        self._required_fields = self.parse()
-        self._skip_fields = dict(zip(self._required_fields, self._required_fields))
+        # Resolve potential string callables
+        self.json_default = self._str_to_fn(self.json_default)
+        self.json_serializer = self._str_to_fn(self.json_serializer)
+
+        if json_encoder is None:
+            self.json_encoder = JsonEncoder
+        else:
+            self.json_encoder = self._str_to_fn(json_encoder)
+
+        # Internal defaults
+        self._skip_fields = set()
+        self._required_fields = []
+
+        # Ensure reserved attributes are skipped by default
         self._skip_fields.update(self.reserved_attrs)
 
     def _str_to_fn(self, fn_as_str):
