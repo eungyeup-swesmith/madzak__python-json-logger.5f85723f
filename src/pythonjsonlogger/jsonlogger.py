@@ -209,8 +209,6 @@ class JsonFormatter(logging.Formatter):
         """
         Override this method to implement custom logic for adding fields.
         """
-        for field in self._required_fields:
-            log_record[field] = record.__dict__.get(field)
 
         log_record.update(self.static_fields)
         log_record.update(message_dict)
