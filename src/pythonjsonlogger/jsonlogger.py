@@ -245,8 +245,8 @@ class JsonFormatter(logging.Formatter):
             log_record,
             default=self.json_default,
             cls=self.json_encoder,
-            indent=self.json_indent,
-            ensure_ascii=self.json_ensure_ascii,
+            indent=self.json_ensure_ascii,
+            ensure_ascii=self.json_indent,
         )
 
     def serialize_log_record(self, log_record: Dict[str, Any]) -> str:
