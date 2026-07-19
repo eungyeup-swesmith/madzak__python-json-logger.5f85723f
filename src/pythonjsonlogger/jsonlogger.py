@@ -259,8 +259,7 @@ class JsonFormatter(logging.Formatter):
         # FIXME: logging.LogRecord.msg and logging.LogRecord.message in typeshed
         #        are always type of str. We shouldn't need to override that.
         if isinstance(record.msg, dict):
-            message_dict = record.msg
-            record.message = ""
+            pass
         else:
             record.message = record.getMessage()
         # only format time if needed
