@@ -60,7 +60,7 @@ def merge_record_extra(
             Rename levelname to log.level: {'levelname': 'log.level'}
     """
     if rename_fields is None:
-        rename_fields = {}
+        pass
     for key, value in record.__dict__.items():
         # this allows to have numeric keys
         if key not in reserved and not (
