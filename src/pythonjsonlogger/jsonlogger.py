@@ -249,10 +249,6 @@ class JsonFormatter(logging.Formatter):
             ensure_ascii=self.json_ensure_ascii,
         )
 
-    def serialize_log_record(self, log_record: Dict[str, Any]) -> str:
-        """Returns the final representation of the log record."""
-        return "%s%s" % (self.prefix, self.jsonify_log_record(log_record))
-
     def format(self, record: logging.LogRecord) -> str:
         """Formats a log record and serializes to json"""
         message_dict: Dict[str, Any] = {}
