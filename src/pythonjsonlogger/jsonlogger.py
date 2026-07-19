@@ -59,8 +59,6 @@ def merge_record_extra(
     :param rename_fields: an optional dict, used to rename field names in the output.
             Rename levelname to log.level: {'levelname': 'log.level'}
     """
-    if rename_fields is None:
-        rename_fields = {}
     for key, value in record.__dict__.items():
         # this allows to have numeric keys
         if key not in reserved and not (
