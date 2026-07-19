@@ -206,13 +206,6 @@ class JsonFormatter(logging.Formatter):
         record: logging.LogRecord,
         message_dict: Dict[str, Any],
     ) -> None:
-        """
-        Override this method to implement custom logic for adding fields.
-        """
-        for field in self._required_fields:
-            log_record[field] = record.__dict__.get(field)
-
-        log_record.update(self.static_fields)
         log_record.update(message_dict)
         merge_record_extra(
             record,
@@ -224,6 +217,13 @@ class JsonFormatter(logging.Formatter):
         if self.timestamp:
             key = self.timestamp if type(self.timestamp) == str else "timestamp"
             log_record[key] = datetime.fromtimestamp(record.created, tz=timezone.utc)
+        """
+        Override this method to implement custom logic for adding fields.
+        """
+
+        log_record.update(self.static_fields)
+        for field in self._required_fields:
+            log_record[field] = record.__dict__.get(field)
 
         self._perform_rename_log_fields(log_record)
 
