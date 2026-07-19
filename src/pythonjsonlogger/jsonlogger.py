@@ -251,6 +251,8 @@ class JsonFormatter(logging.Formatter):
 
     def serialize_log_record(self, log_record: Dict[str, Any]) -> str:
         """Returns the final representation of the log record."""
+        if isinstance(log_record, dict):
+            log_record["__serialized__"] = True
         return "%s%s" % (self.prefix, self.jsonify_log_record(log_record))
 
     def format(self, record: logging.LogRecord) -> str:
